@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { audioPath } from "@/lib/audio";
 import { copy, flagLabels } from "@/lib/copy";
 import { buildReplay, startDrill, step, type DrillEvent, type DrillState } from "@/lib/engine";
 import { getLine, type Locale } from "@/lib/scenario";
@@ -14,6 +15,9 @@ export function Drill() {
   const [phase, setPhase] = useState<Phase>("consent");
   const scenario = scenarios.find((s) => s.id === scenarioId)!;
   const [drill, setDrill] = useState<DrillState>(() => startDrill(scenario));
+  const [soundOn, setSoundOn] = useState(true);
+  const [audioFailed, setAudioFailed] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const focusRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
   const { current } = drill;
@@ -28,6 +32,37 @@ export function Drill() {
     focusRef.current?.focus();
   }, [phase, current]);
 
+  // A detached audio element keeps playing, so silence it when the page is left.
+  useEffect(() => {
+    const audio = audioRef.current;
+    return () => audio?.pause();
+  }, []);
+
+  /** Runs inside a tap or key press, because browsers block sound that starts by itself. */
+  function play(nodeId: string) {
+    const audio = audioRef.current;
+    if (!audio) return;
+    setAudioFailed(false);
+    audio.src = audioPath(locale, scenario.id, nodeId);
+    audio.play().catch((error: unknown) => {
+      // AbortError only means the participant moved on before the line had loaded.
+      if (!(error instanceof DOMException && error.name === "AbortError")) setAudioFailed(true);
+    });
+  }
+
+  function toggleSound() {
+    const next = !soundOn;
+    setSoundOn(next);
+    setAudioFailed(false);
+    if (!next) audioRef.current?.pause();
+    else if (phase === "call") play(drill.current);
+  }
+
+  function answer() {
+    setPhase("call");
+    if (soundOn) play(drill.current);
+  }
+
   function begin() {
     setDrill(startDrill(scenario));
     setPhase("ringing");
@@ -36,17 +71,26 @@ export function Drill() {
   function send(event: DrillEvent) {
     const next = step(scenario, drill, event);
     setDrill(next);
+    audioRef.current?.pause();
     if (next.outcome) setPhase("replay");
+    else if (soundOn) play(next.current);
   }
 
   const heading = { ref: focusRef, tabIndex: -1 } as const;
   const onCall = phase === "ringing" || phase === "call";
+
+  const soundToggle = (
+    <button className="btn btn-quiet btn-sound" onClick={toggleSound}>{soundOn ? t.soundOff : t.soundOn}</button>
+  );
 
   return (
     <div lang={locale} className={onCall ? "shell shell-call" : "shell"}>
       <div className="tape" role="note">
         <span>{onCall ? t.practiceNote : t.practice}</span>
       </div>
+
+      {/* The caption on screen is the text version of this audio. */}
+      <audio ref={audioRef} preload="none" onError={() => setAudioFailed(true)} />
 
       <main className="page">
         {phase === "consent" && (
@@ -78,6 +122,8 @@ export function Drill() {
                 </label>
               ))}
             </fieldset>
+            <p>{soundOn ? t.soundNoteOn : t.soundNoteOff}</p>
+            {soundToggle}
             <button className="btn btn-main" onClick={begin}>{t.start}</button>
           </>
         )}
@@ -88,7 +134,8 @@ export function Drill() {
               <p>{t.ringing}</p>
               <h1 {...heading}>{t.unknown}</h1>
             </div>
-            <button className="btn btn-answer" onClick={() => setPhase("call")}>{t.answer}</button>
+            <button className="btn btn-answer" onClick={answer}>{t.answer}</button>
+            {soundToggle}
             <button className="btn btn-quiet" onClick={() => send({ type: "stop" })}>{t.stop}</button>
           </>
         )}
@@ -99,6 +146,11 @@ export function Drill() {
               <span className="who">{t.callerSays}</span>
               {getLine(scenario, drill.current).text[locale]}
             </h1>
+            <div className="sound">
+              {soundOn && <button className="btn btn-quiet btn-sound" onClick={() => play(drill.current)}>{t.listenAgain}</button>}
+              {soundToggle}
+            </div>
+            <p role="status" className={audioFailed ? undefined : "sr-only"}>{audioFailed ? t.audioFailed : ""}</p>
             <h2>{t.yourReply}</h2>
             <div className="replies">
               {getLine(scenario, drill.current).replies.map((r) => (

@@ -144,7 +144,7 @@ Card rules, in both languages:
 
 ## 9. Tasks
 
-Status on 25 December 2026: T1 is done except for deployment. T2 is done. T3 is drafted and waits for owner review. T4 works with buttons and captions, without audio. The replay and card from T7 have a first version. `/demo` exists.
+Status on 25 December 2026: T1 is done except for deployment. T2 is done. T3 is drafted and waits for owner review. T4 is built with buttons, captions and audio, and waits for the owner to approve every audio file. The replay and card from T7 have a first version. `/demo` exists.
 
 | ID | Task | Depends on | Accepted when |
 |---|---|---|---|

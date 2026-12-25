@@ -58,6 +58,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 4px solid 
 .line { font-size: 1.6rem; line-height: 1.35; font-weight: 600; text-wrap: pretty; }
 .who { display: block; margin-bottom: .4rem; font-size: 1.125rem; font-weight: 400; color: #c5d1dc; }
 .replies { display: grid; gap: .6rem; }
+.sound { display: flex; gap: .6rem; }
+.btn-sound { min-height: 3.5rem; padding: .4rem .6rem; line-height: 1.2; }
 /* Ending the call must never need scrolling. */
 .controls { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin: 0 -1.25rem; padding: .75rem 1.25rem; background: var(--night); border-top: 1px solid #7f93a6; }
 .controls .btn { padding-inline: .5rem; line-height: 1.2; }
