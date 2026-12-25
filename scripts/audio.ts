@@ -37,7 +37,7 @@ async function main() {
   try {
     const made = new Map<string, { audio: string; seconds: number }>();
     if (stale.length) {
-      const jobs = stale.map((r, i) => ({ text: r.spoken, voice: VOICES[r.locale], out: join(tmp, `${i}.mp3`) }));
+      const jobs = stale.map((r, i) => ({ text: r.spoken, voice: r.voice, out: join(tmp, `${i}.mp3`) }));
       // One process per voice, so both languages record at the same time.
       const seconds: number[] = [];
       await Promise.all(
@@ -56,7 +56,10 @@ async function main() {
       });
     }
     const files: AudioManifest["files"] = {};
-    for (const r of recordings) files[r.path] = { input: r.input, ...(made.get(r.path) ?? { audio: old.files[r.path].audio, seconds: old.files[r.path].seconds }) };
+    for (const r of recordings) {
+      const { audio, seconds } = made.get(r.path) ?? old.files[r.path];
+      files[r.path] = { input: r.input, audio, lengthScale: r.voice.lengthScale, seconds };
+    }
     writeFileSync(MANIFEST, JSON.stringify({ voices: VOICES, files }, null, 2) + "\n");
     console.log(`Recorded ${stale.length} of ${recordings.length} lines.`);
   } finally {

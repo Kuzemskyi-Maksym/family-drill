@@ -4,7 +4,7 @@ import manifest from "@/content/audio-manifest.json";
 import pronunciation from "@/content/pronunciation.json";
 import { LOCALES } from "@/lib/scenario";
 import { scenarios } from "@/lib/scenarios";
-import { getHint, getRecordings, removeStress, sha256, toSpokenText, VOICES, type AudioManifest } from "@/lib/speech";
+import { getHint, getRecordings, LINE_LENGTH_SCALE, removeStress, sha256, toSpokenText, VOICES, type AudioManifest } from "@/lib/speech";
 
 const recordings = getRecordings();
 const files: AudioManifest["files"] = manifest.files;
@@ -24,12 +24,13 @@ it("has no missing or leftover audio files", () => {
 });
 
 // A failure here means a line, a stress mark or the voice changed after recording. Run: npm run audio
-it.each(recordings)("$path is an MP3 of the current text and voice", ({ path, input }) => {
+it.each(recordings)("$path is an MP3 of the current text and voice", ({ path, input, voice }) => {
   const mp3 = readFileSync(`public${path}`);
   const isMp3 = mp3.subarray(0, 3).toString("latin1") === "ID3" || (mp3[0] === 0xff && (mp3[1] & 0xe0) === 0xe0);
   expect(isMp3).toBe(true);
   expect(mp3.length).toBeGreaterThan(10_000);
   expect(files[path].input).toBe(input);
+  expect(files[path].lengthScale).toBe(voice.lengthScale);
   expect(files[path].audio).toBe(sha256(mp3));
 });
 
@@ -43,6 +44,13 @@ it("records the voice settings and keeps a calm pace", () => {
     expect(pace, locale).toBeGreaterThanOrEqual(110);
     expect(pace, locale).toBeLessThanOrEqual(130);
   }
+});
+
+it.each(Object.keys(LINE_LENGTH_SCALE))("slows down %s to 125–135 words a minute", (path) => {
+  const line = recordings.find((r) => r.path === path)!;
+  const pace = (line.caption.split(/\s+/).length / files[path].seconds) * 60;
+  expect(pace).toBeGreaterThanOrEqual(125);
+  expect(pace).toBeLessThanOrEqual(135);
 });
 
 describe("pronunciation hints", () => {

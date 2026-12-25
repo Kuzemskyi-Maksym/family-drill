@@ -11,6 +11,13 @@ export const VOICES = {
   uk: { model: "uk_UA-ukrainian_tts-medium", speaker: "mykyta", speakerId: 1, lengthScale: 0.84, noiseScale: 0.667, noiseW: 0.8, sentenceSilence: 0.5 },
 } as const;
 
+/** Lines that sound rushed at the voice's usual pace. A higher length scale is slower. */
+export const LINE_LENGTH_SCALE: Record<string, number> = {
+  "/audio/en/bank-security/pushback.mp3": 1.77,
+  "/audio/en/bank-security/code.mp3": 2.2,
+  "/audio/en/bank-security/last-push.mp3": 2.09,
+};
+
 const STRESS = "\u0301";
 
 /** Removes stress marks only. The result can be compared with the caption. */
@@ -47,7 +54,8 @@ export function getHint(locale: Locale, scenarioId: string, nodeId: string): str
   return hints[scenarioId]?.[nodeId]?.[locale];
 }
 
-export type Recording = { path: string; locale: Locale; caption: string; spoken: string; input: string };
+export type VoiceSettings = Omit<(typeof VOICES)[Locale], "lengthScale"> & { lengthScale: number };
+export type Recording = { path: string; locale: Locale; caption: string; spoken: string; voice: VoiceSettings; input: string };
 
 /** Every recording the app needs. A hint may add stress marks to a line but never change its words. */
 export function getRecordings(): Recording[] {
@@ -61,8 +69,10 @@ export function getRecordings(): Recording[] {
           throw new Error(`Pronunciation hint differs from the line: ${s.id}/${n.id} (${locale})`);
         }
         const spoken = toSpokenText(locale, hint ?? caption);
-        const input = sha256(JSON.stringify({ spoken, voice: VOICES[locale] }));
-        return [{ path: audioPath(locale, s.id, n.id), locale, caption, spoken, input }];
+        const path = audioPath(locale, s.id, n.id);
+        const voice = { ...VOICES[locale], lengthScale: LINE_LENGTH_SCALE[path] ?? VOICES[locale].lengthScale };
+        const input = sha256(JSON.stringify({ spoken, voice }));
+        return [{ path, locale, caption, spoken, voice, input }];
       }),
     ),
   );
@@ -74,6 +84,6 @@ export function sha256(data: string | Uint8Array): string {
 
 export type AudioManifest = {
   voices: unknown;
-  /** `input` covers the spoken text, stress marks and voice settings; `audio` covers the MP3 itself. */
-  files: Record<string, { input: string; audio: string; seconds: number }>;
+  /** `input` covers the spoken text, stress marks and voice settings, including the line's own `lengthScale`; `audio` covers the MP3 itself. */
+  files: Record<string, { input: string; audio: string; lengthScale: number; seconds: number }>;
 };

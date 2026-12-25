@@ -23,141 +23,169 @@
     "/audio/en/bank-security/opening.mp3": {
       "input": "1e6a8e7e6d4c17fd8133a2ceaa2cdfaa770fcd0b56d2e1442af150be7cd27a5d",
       "audio": "676def6630f6f1f1d79e26288ed1a14b44e31ddebafbcc95ab5332c3107ee9d8",
+      "lengthScale": 1.7,
       "seconds": 12.92
     },
     "/audio/en/bank-security/proof.mp3": {
       "input": "752fa9dedf7644d0d81c4a85c1ec6a912b187e0771e40bcb3f3b7d8da179555e",
       "audio": "53afbb81bb22189e692365cf501cae56f15048426bc35cad64b3fd1b5c4c5d34",
+      "lengthScale": 1.7,
       "seconds": 12.04
     },
     "/audio/en/bank-security/fear.mp3": {
       "input": "e6e7280dee852b9ce6f6c0ccfdb260271a3ca714313d131c199f43e6bcddfdd3",
       "audio": "661a4e4fee4705ff9068c2a22f08ba47bfbc9eecae72b635671e3b2002e1af01",
+      "lengthScale": 1.7,
       "seconds": 9.19
     },
     "/audio/en/bank-security/pushback.mp3": {
-      "input": "5648fc58941ec8d168f223a7e59bf34ee26410882e3d50731ce8026b514f37d3",
-      "audio": "399c6e2a11c580f5ed8dd28a0c5c2d54cdef25263f774d1e86e509c704eacd09",
-      "seconds": 9.57
+      "input": "96720334db1795d6127146258b2e3147924de195263b09aae4d4bef270354bc6",
+      "audio": "39bc55321327025edd3c9033aca282eee7d36db6fb7f7ca76b98a41ca1bad895",
+      "lengthScale": 1.77,
+      "seconds": 10.31
     },
     "/audio/en/bank-security/secrecy.mp3": {
       "input": "ac3ba4314c5dcb8184ff986d598cefa8790c47b953ba16ba47445290a8c6120b",
       "audio": "9998727da4d2d5fcdc927704173d22700e7c07bbad33944ece2c841df36c3540",
+      "lengthScale": 1.7,
       "seconds": 11.54
     },
     "/audio/en/bank-security/code.mp3": {
-      "input": "6b251ecb2e3982f6b028116dbfeb65c13a967385ee846eb7fe9a58cca582438d",
-      "audio": "a6458390a414d7feb78683c8ecafef79e6948aa7c00a8f366ffd1c54ae713eaf",
-      "seconds": 7.66
+      "input": "1b874f7bb7ac81955d463915cc8ea87b637d6b3a385a2985e8e807841d155aa6",
+      "audio": "d3ed8082751923ca660dee79912fde7ed1085d29586e827c5fea721c33c96433",
+      "lengthScale": 2.2,
+      "seconds": 8.66
     },
     "/audio/en/bank-security/last-push.mp3": {
-      "input": "0fa9280f69f5c48c56909633b4fb831e7725129cebfa7c458bb542550c6b512b",
-      "audio": "662862a320782d2e52cc84cf1c1ddeecd303064bca84a1cbbe2b83319df41f65",
-      "seconds": 8.79
+      "input": "8ee13fd53f48b8876b07463a8bc5a13af48cb7f609de78e844a267b52555f311",
+      "audio": "62ccbe99311cf03eea2eb548014d39c0e20d7bd9a8d96369d8ef56f017c969ba",
+      "lengthScale": 2.09,
+      "seconds": 10.81
     },
     "/audio/en/relative-trouble/opening.mp3": {
       "input": "2d7a21720818b617e6c7c48d99b4d1a373b40bebea7a81022e4296d1be97fcbc",
       "audio": "823e314e05e4b777d612f687abc1b9f7ef19ef222c6895e0c727835f720011b2",
+      "lengthScale": 1.7,
       "seconds": 12.32
     },
     "/audio/en/relative-trouble/vague.mp3": {
       "input": "67b6a02a1978b04a7b9504c75748d4b75aab102a7e3d0664b0e2433548284674",
       "audio": "79bb52fe4d8ea571273fd45fe4b938d352c844a93cb34cd9e60a05facef545b9",
+      "lengthScale": 1.7,
       "seconds": 9.8
     },
     "/audio/en/relative-trouble/deal.mp3": {
       "input": "1467c1223065656d65b72408d027b7c8503631d38bfa87554514da8d6e228382",
       "audio": "1692535d0864724cd2b50267de9b4cd6c824346b87c1af4464003ba78b17f47f",
+      "lengthScale": 1.7,
       "seconds": 11.38
     },
     "/audio/en/relative-trouble/pushback.mp3": {
       "input": "d60ebd5ca047c4ac6d1657a4b5501459500a7d15eb0042e67055718ddf8c2ffd",
       "audio": "4cbd8ab9e69cecb0656a402ef9e6408cf2ff84fbe1ba8959bd55537114d765ee",
+      "lengthScale": 1.7,
       "seconds": 9.03
     },
     "/audio/en/relative-trouble/secrecy.mp3": {
       "input": "832de82c788d8e917debbfde682fc4cd331f5c98ad88bb483293c8c44766ed39",
       "audio": "f39a7406ce72facca980bcdd4a848290ef58d88dc520851357e37b4e36999b55",
+      "lengthScale": 1.7,
       "seconds": 10.04
     },
     "/audio/en/relative-trouble/money.mp3": {
       "input": "6a2fbee0eeda0a60f9618fbcd6c050e7fbc86c2d11b6f32ae637d8db179472d1",
       "audio": "cd09b0568fe4c5646e67c9dae237277b227ea21efe74c663e3cbf488c1de24f4",
+      "lengthScale": 1.7,
       "seconds": 8.89
     },
     "/audio/en/relative-trouble/last-push.mp3": {
       "input": "1ae04b46c8e42bce7d1246c10b5536d359cc126f0359168baa5bd7548c763ce0",
       "audio": "cb874e7fb7e684e4581f0a2a85c00a79b6a85a74b4f60b2200261ab2e6080c08",
+      "lengthScale": 1.7,
       "seconds": 13.07
     },
     "/audio/uk/bank-security/opening.mp3": {
       "input": "0c14e6aece563dbe1ca668d53852d05b1e5360e58ff68936fd6287e604738a1f",
       "audio": "c3732ff49903f2279000a0f311ea0305ac78d9e570c89d37f92fc98f696aca3d",
+      "lengthScale": 0.84,
       "seconds": 9.75
     },
     "/audio/uk/bank-security/proof.mp3": {
       "input": "d80d536c12a746c661d93671716457f58aa2971f7ca8f468ba0728cf482b9309",
       "audio": "9eb8f2b4007aba60ba2c1aff77a7dff1969cd5efcbc3b855071fb44fa44408b3",
+      "lengthScale": 0.84,
       "seconds": 8.85
     },
     "/audio/uk/bank-security/fear.mp3": {
       "input": "5a3b051e12777104ad6ab64b863cbf559db301d91fb1a74c072a0fc82e0d122c",
       "audio": "645c2b6fdc905d879628e525db542a2ccc0c83f404b6da3bb639228c14b2f034",
+      "lengthScale": 0.84,
       "seconds": 9.25
     },
     "/audio/uk/bank-security/pushback.mp3": {
       "input": "3dfe6eda3359e990a622d939a5ee853c0f6fd30c523e0edddf4dea426630483a",
       "audio": "7b98be1ccc0a6c380fe90ab702baabaf53641b31389c0df88a0e0f8c7540215e",
+      "lengthScale": 0.84,
       "seconds": 9.61
     },
     "/audio/uk/bank-security/secrecy.mp3": {
       "input": "7b4faa6516ebd8121d28f3caee5b7d73320678ef73b113882ac4a4dcbeb46f43",
       "audio": "61b58f2c24eab62f3dac2a9d0dbe8c90053f4ff274c9400f6cb18b80d0c6544b",
+      "lengthScale": 0.84,
       "seconds": 9.99
     },
     "/audio/uk/bank-security/code.mp3": {
       "input": "88962d0fc5c58a4e3ecb12acf7d5682026cc692d948d75ce6d9539100425bd9b",
       "audio": "409dbf86bd30f0a1ad925585224ffdb30e0763859e3b1b3bd14ee69f4d564ca8",
+      "lengthScale": 0.84,
       "seconds": 7.51
     },
     "/audio/uk/bank-security/last-push.mp3": {
       "input": "ef4c3a751fc08a19b177a01e2d7d52defb32fb3c047b25957b0441f8360ad25c",
       "audio": "804b15c5396d27f4648a4508a46b605223f9fe863ed31f914050068be973fc8d",
+      "lengthScale": 0.84,
       "seconds": 7.81
     },
     "/audio/uk/relative-trouble/opening.mp3": {
       "input": "850790d7ce40b7d4a133bf088685c3c2706d8f6b763935dea66e0393d91a060f",
       "audio": "2c0e95a685126a46378fc709d756d0606d49d881a5123c8872f4c329320ae02a",
+      "lengthScale": 0.84,
       "seconds": 10.56
     },
     "/audio/uk/relative-trouble/vague.mp3": {
       "input": "0e9a21c0a6539928308151c48d5aa251968035087f27a8926bb72c737b9f4e58",
       "audio": "81d5449183ddd2e5071134bbe33e95c05e064f4e5a1ebf841132b5a54f0d255c",
+      "lengthScale": 0.84,
       "seconds": 8.26
     },
     "/audio/uk/relative-trouble/deal.mp3": {
-      "input": "434786a4439fc20f9c92f557c9ee834a02c3b07f07d0ea9a4a8c72d0cffe0ba5",
-      "audio": "0187763dcaddec4fdf76983ebcdee5cf123907b10101ec3de84578e48b891538",
-      "seconds": 8.19
+      "input": "3f91c64fb6d1a6a9c36ae72e753e7f9adc1755f435cce3b345787b0caf8ba038",
+      "audio": "4e05a9fa5eab7b007cccbb33070aea10b1c6e02ba6a5e62ca7fd53ea0139d9fa",
+      "lengthScale": 0.84,
+      "seconds": 8.31
     },
     "/audio/uk/relative-trouble/pushback.mp3": {
       "input": "4d51e4d910ebe3a89208ec99ab1441d2d3c1988bbd1aa4ae76634bfad3113c09",
       "audio": "d73ae72b29e04adc3a05afa0aed1d9fbf7c474d2f7adfd4de16af53420a14626",
+      "lengthScale": 0.84,
       "seconds": 9.87
     },
     "/audio/uk/relative-trouble/secrecy.mp3": {
       "input": "27790155a4392ef3fffe1b8e7553e3374407eef27a4e5cab65995bd159e7acce",
       "audio": "e92356d57f362b81a4934263d952761bdf3fce8032659d3f3d5146401fa9d667",
+      "lengthScale": 0.84,
       "seconds": 7.63
     },
     "/audio/uk/relative-trouble/money.mp3": {
       "input": "53d9267ffc54b708f99e1d4d73e2389a2c30d557e766d013bbf226ff7dfb5a71",
       "audio": "03682e7ca21c986a904056e9eb260b1b4faff54f501b6488d517cb38484c6923",
+      "lengthScale": 0.84,
       "seconds": 7.23
     },
     "/audio/uk/relative-trouble/last-push.mp3": {
       "input": "438edf6e09600f8783acd6453018e391befcc7df51b3a0ac51b51aeb8298eb7e",
       "audio": "8a61d7d4cf0527f40a4143ffb3703c898c33ea01939b87a618c4218fb740098e",
+      "lengthScale": 0.84,
       "seconds": 7.95
     }
   }
