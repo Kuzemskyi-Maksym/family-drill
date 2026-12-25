@@ -76,6 +76,14 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 4px solid 
 .blank { padding-bottom: 2.6rem; border-bottom: 2px solid var(--ink); }
 .no-print { display: grid; gap: 1rem; }
 
+.link { padding: .75rem 1rem; background: var(--panel); border: 2px solid var(--rule); border-radius: .75rem; overflow-wrap: anywhere; user-select: all; }
+.qr { width: min(100%, 18rem); margin: 0 auto; border-radius: .75rem; }
+.private { display: grid; gap: .75rem; margin-top: 1.5rem; padding: 1.1rem; border: 2px dashed var(--rule); border-radius: .75rem; }
+.share, .summary { display: grid; gap: .75rem; }
+.summary { padding: 1rem; background: var(--panel); border: 2px solid var(--rule); border-radius: .75rem; }
+.summary .flags { margin-top: 0; }
+div.option { cursor: default; }
+
 @media print {
   .tape, .no-print { display: none; }
   .page { padding: 0; }

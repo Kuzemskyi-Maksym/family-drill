@@ -5,10 +5,13 @@ export type Locale = (typeof LOCALES)[number];
 
 export const SPOKEN_INTENTS = ["refuse", "verify", "doubt", "comply"] as const;
 export type SpokenIntent = (typeof SPOKEN_INTENTS)[number];
+/** "stopped" is never shared. */
+export const SHARED_OUTCOMES = ["ended_safely", "went_along"] as const;
+export type SharedOutcome = (typeof SHARED_OUTCOMES)[number];
 export type Intent = SpokenIntent | "unclear";
 
-const flag = z.enum(["urgency", "authority", "fear", "secrecy", "secret_request", "money_request"]);
-export type Flag = z.infer<typeof flag>;
+export const flagSchema = z.enum(["urgency", "authority", "fear", "secrecy", "secret_request", "money_request"]);
+export type Flag = z.infer<typeof flagSchema>;
 
 const localized = z.strictObject({ en: z.string().min(1), uk: z.string().min(1) });
 const id = z.string().regex(/^[a-z][a-z0-9-]*$/);
@@ -18,7 +21,7 @@ const callerNode = z.strictObject({
   kind: z.literal("line"),
   /** True when hanging up at this line is clearly the right thing to do. */
   goodExit: z.boolean(),
-  flags: z.array(flag).min(1),
+  flags: z.array(flagSchema).min(1),
   text: localized,
   replies: z
     .array(z.strictObject({ intent: z.enum(SPOKEN_INTENTS), en: z.string().min(1), uk: z.string().min(1) }))

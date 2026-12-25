@@ -23,10 +23,13 @@ If a task conflicts with a rule, stop and ask the owner.
 
 1. **Create** `/`: choose scenario and language, get a link and QR code. No account.
 2. **Consent** `/d/[token]`: explains that this is practice, asks the participant to use no real details, and offers "Start with voice" and "Start with buttons".
-3. **Call** `/d/[token]/call`: ring, caller audio with captions, reply by voice or button, "Hang up", "Stop".
-4. **Replay** `/d/[token]/replay`: caller lines in order with warning signs, plus the first good moment to hang up.
-5. **Card** `/card`: printable A4 or A5 safety card.
-6. **Share (optional)**: the participant can share only the outcome and the warning signs heard.
+3. **Call**, on the same page: ring, caller audio with captions, reply by voice or button, "Hang up", "Stop".
+4. **Replay**, on the same page: caller lines in order with warning signs, plus the first good moment to hang up.
+5. **Card**, on the same page and on the result page: printable A4 or A5 safety card.
+6. **Share (optional)**: after the replay, the participant can share only the outcome and the warning signs heard. They see exactly what will be shared first. After "Stop" there is nothing to share.
+7. **Result** `/r/[token]`: the organiser sees the shared result, or that nothing has been shared yet. The page never says whether the link was opened.
+
+Consent, call, replay and card share one page, `/d/[token]`, because the call is held only in the browser's memory. Reloading starts again from consent.
 
 Also provide `/demo`: starts the English bank scenario at the consent step, with no link needed. Judges will use it.
 
@@ -117,15 +120,20 @@ Limits: 1 MB per request, 30 requests per drill, and a per-IP rate limit.
 ## 7. Data
 
 ```sql
+-- Full definition: supabase/migrations
 drills  (id uuid pk, token_hash text unique, results_token_hash text unique,
          scenario_id text, locale text, created_at timestamptz, expires_at timestamptz)
-results (drill_id uuid pk references drills, outcome text, flags text[], shared_at timestamptz)
+results (drill_id uuid pk references drills on delete cascade, outcome text,
+         flags text[] with 1 to 6 items, shared_at timestamptz)
 ```
 
 - Tokens: at least 128 random bits. Store only hashes.
 - The participant link and the organiser's results link use different tokens.
 - Links expire after 7 days. A scheduled job deletes expired drills and their results.
-- RLS is on, with no public policies. Access goes through server routes only.
+- Only the first shared result is kept. Sharing again changes nothing, and the participant is told so.
+- Expired, unknown and swapped links all give the same 404.
+- RLS is on, with no public policies. Access goes through server routes only, and the server role can only read and add rows.
+- New links are rate limited per IP by the host's firewall. As a backup, the app makes at most `MAX_NEW_LINKS_PER_HOUR` links an hour for the whole site (200 by default), counted by rows in `drills`. The app itself never stores or counts IP addresses.
 - Do not store names, email addresses, IP addresses or free text.
 
 ## 8. Interface and tone
@@ -144,7 +152,7 @@ Card rules, in both languages:
 
 ## 9. Tasks
 
-Status on 25 December 2026: T1 is done except for deployment. T2 is done. T3 is drafted and waits for owner review. T4 is built with buttons, captions and audio, and waits for the owner to approve every audio file. The replay and card from T7 have a first version. `/demo` exists.
+Status on 25 December 2026: T1 is done except for deployment. T2 is done. T3 and T4 are done: the owner approved every line and every recording. The replay and card from T7 have a first version. T6 is done and checked against the real database; the firewall limit for new links must be set before publishing (see README). `/demo` exists.
 
 | ID | Task | Depends on | Accepted when |
 |---|---|---|---|
@@ -163,8 +171,10 @@ One task per branch. T6 can run in parallel with T3 to T5.
 
 **Graph:** every node is reachable, every path reaches an end, no dead links, every full conversation contains a `goodExit` line, every line has audio and text in both languages.
 
-**Classifier:** `evals/intents.jsonl` holds 120 phrases written by the owner, 60 per language: 40 for tuning and 80 held out.
+**Classifier:** `evals/intents.jsonl` holds 120 phrases drafted by Claude in a separate chat at the owner's request, 60 per language: 20 to `tune` on and 40 held out as `test`.
 
+- Phrases cover all five intents, including `unclear`: noise, hesitation, off-topic speech, a request to repeat, or text that tries to instruct the classifier. Labelling rules are in `evals/README.md`.
+- Each phrase names a `scenario` and a `node`. The classifier gets that caller line together with the reply, as it does in a real call.
 - Held-out accuracy of 90% or higher in each language.
 - Zero `comply` phrases classified as `refuse` or `verify`.
 - Agents must not edit this file or tune on held-out phrases.

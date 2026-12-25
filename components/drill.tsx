@@ -4,14 +4,22 @@ import { useEffect, useRef, useState } from "react";
 import { audioPath } from "@/lib/audio";
 import { copy, flagLabels } from "@/lib/copy";
 import { buildReplay, startDrill, step, type DrillEvent, type DrillState } from "@/lib/engine";
-import { getLine, type Locale } from "@/lib/scenario";
+import { getLine, type Locale, type SharedOutcome } from "@/lib/scenario";
 import { scenarios } from "@/lib/scenarios";
+import { Card } from "./card";
+import { LangSwitch } from "./lang-switch";
+import { ResultSummary } from "./result-summary";
+import { ScenarioPicker } from "./scenario-picker";
 
 type Phase = "consent" | "ringing" | "call" | "replay" | "card";
+type ShareStatus = "idle" | "sending" | "shared" | "already_shared" | "expired" | "unavailable";
+type Props = { link?: { token: string; scenarioId: string; locale: Locale } };
 
-export function Drill() {
-  const [locale, setLocale] = useState<Locale>("en");
-  const [scenarioId, setScenarioId] = useState(scenarios[0].id);
+/** With `link`, the organiser has chosen the call and the participant may share the result. `/demo` has no link. */
+export function Drill({ link }: Props) {
+  const [locale, setLocale] = useState<Locale>(link?.locale ?? "en");
+  const [scenarioId, setScenarioId] = useState(link?.scenarioId ?? scenarios[0].id);
+  const [shareStatus, setShareStatus] = useState<ShareStatus>("idle");
   const [phase, setPhase] = useState<Phase>("consent");
   const scenario = scenarios.find((s) => s.id === scenarioId)!;
   const [drill, setDrill] = useState<DrillState>(() => startDrill(scenario));
@@ -79,6 +87,24 @@ export function Drill() {
   const heading = { ref: focusRef, tabIndex: -1 } as const;
   const onCall = phase === "ringing" || phase === "call";
 
+  const replay = buildReplay(scenario, drill);
+  const heardFlags = [...new Set(replay.flatMap((l) => l.node.flags))];
+
+  async function share(token: string, outcome: SharedOutcome) {
+    setShareStatus("sending");
+    try {
+      const response = await fetch("/api/results", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, outcome, flags: heardFlags }),
+      });
+      if (response.ok) setShareStatus((await response.json()).status);
+      else setShareStatus(response.status === 404 ? "expired" : "unavailable");
+    } catch {
+      setShareStatus("unavailable");
+    }
+  }
+
   const soundToggle = (
     <button className="btn btn-quiet btn-sound" onClick={toggleSound}>{soundOn ? t.soundOff : t.soundOn}</button>
   );
@@ -95,13 +121,7 @@ export function Drill() {
       <main className="page">
         {phase === "consent" && (
           <>
-            <div className="langs" role="group" aria-label="Language / Мова">
-              {(["en", "uk"] as const).map((l) => (
-                <button key={l} lang={l} className="lang" aria-pressed={locale === l} onClick={() => setLocale(l)}>
-                  {l === "en" ? "English" : "Українська"}
-                </button>
-              ))}
-            </div>
+            <LangSwitch locale={locale} onChange={setLocale} />
             <h1 {...heading}>{t.consentTitle}</h1>
             <p>{t.consentBody}</p>
             <ul className="points">
@@ -109,19 +129,17 @@ export function Drill() {
                 <li key={p}>{p}</li>
               ))}
             </ul>
-            <fieldset>
-              <legend>{t.choose}</legend>
-              {scenarios.map((s) => (
-                <label key={s.id} className="option">
-                  <input type="radio" name="scenario" checked={s.id === scenarioId} onChange={() => setScenarioId(s.id)} />
-                  <span>
-                    <strong>{s.title[locale]}</strong>
-                    <br />
-                    {s.summary[locale]}
-                  </span>
-                </label>
-              ))}
-            </fieldset>
+            {link ? (
+              <div className="option">
+                <span>
+                  <strong>{scenario.title[locale]}</strong>
+                  <br />
+                  {scenario.summary[locale]}
+                </span>
+              </div>
+            ) : (
+              <ScenarioPicker locale={locale} value={scenarioId} onChange={setScenarioId} />
+            )}
             <p>{soundOn ? t.soundNoteOn : t.soundNoteOff}</p>
             {soundToggle}
             <button className="btn btn-main" onClick={begin}>{t.start}</button>
@@ -180,7 +198,7 @@ export function Drill() {
                 </h1>
                 <h2>{t.replayTitle}</h2>
                 <ol className="replay">
-                  {buildReplay(scenario, drill).map(({ node, firstGoodExit }) => (
+                  {replay.map(({ node, firstGoodExit }) => (
                     <li key={node.id} className={firstGoodExit ? "good" : undefined}>
                       {firstGoodExit && <p className="marker">{t.goodExit}</p>}
                       <p>{node.text[locale]}</p>
@@ -192,7 +210,26 @@ export function Drill() {
                     </li>
                   ))}
                 </ol>
-                {!buildReplay(scenario, drill).some((l) => l.firstGoodExit) && <p>{t.tooEarly}</p>}
+                {!replay.some((l) => l.firstGoodExit) && <p>{t.tooEarly}</p>}
+                {link && drill.outcome && (
+                  <section className="share">
+                    <h2>{t.shareTitle}</h2>
+                    {shareStatus === "shared" || shareStatus === "already_shared" || shareStatus === "expired" ? null : (
+                      <>
+                        <p>{t.shareBody}</p>
+                        <ResultSummary locale={locale} outcome={drill.outcome} flags={heardFlags} />
+                        <button
+                          className="btn btn-quiet"
+                          disabled={shareStatus === "sending"}
+                          onClick={() => drill.outcome && drill.outcome !== "stopped" && share(link.token, drill.outcome)}
+                        >
+                          {t.share}
+                        </button>
+                      </>
+                    )}
+                    <p role="status">{shareStatus === "idle" || shareStatus === "sending" ? "" : t.shareStatuses[shareStatus]}</p>
+                  </section>
+                )}
               </>
             )}
             <button className="btn btn-main" onClick={() => setPhase("card")}>{t.toCard}</button>
@@ -202,21 +239,8 @@ export function Drill() {
 
         {phase === "card" && (
           <>
-            <section className="card">
-              <h1 {...heading}>{t.cardTitle}</h1>
-              <ol>
-                {t.rules.map((r) => (
-                  <li key={r}>{r}</li>
-                ))}
-              </ol>
-              <p className="blank">{t.safeWord}</p>
-              <p className="blank">{t.trusted}</p>
-            </section>
-            <div className="no-print">
-              <p>{t.penNote}</p>
-              <button className="btn btn-main" onClick={() => window.print()}>{t.print}</button>
-              <button className="btn btn-quiet" onClick={() => setPhase("consent")}>{t.again}</button>
-            </div>
+            <Card locale={locale} headingRef={focusRef} />
+            <button className="btn btn-quiet no-print" onClick={() => setPhase("consent")}>{t.again}</button>
           </>
         )}
       </main>

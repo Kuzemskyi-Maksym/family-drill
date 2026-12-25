@@ -3,7 +3,7 @@
   "title": { "en": "The bank's security team", "uk": "Служба безпеки банку" },
   "summary": { "en": "A caller says your money is at risk.", "uk": "Незнайомець каже, що ваші гроші в небезпеці." },
   "start": "opening",
-  "reviewed": { "en": false, "uk": false },
+  "reviewed": { "en": true, "uk": true },
   "nodes": [
     { "id": "opening", "kind": "line", "goodExit": false, "flags": ["authority"],
       "text": { "en": "Hello, this is the security team at Lindvale Bank. We've spotted a suspicious payment from your account. Do you have a minute?", "uk": "Добрий день, це служба безпеки банку «Ліндвейл». Ми помітили підозрілий платіж із вашого рахунку. Маєте хвилинку?" },

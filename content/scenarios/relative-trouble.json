@@ -3,7 +3,7 @@
   "title": { "en": "A relative in trouble", "uk": "Родич потрапив у біду" },
   "summary": { "en": "A stranger says someone you love needs money now.", "uk": "Незнайомець каже, що близькій людині терміново потрібні гроші." },
   "start": "opening",
-  "reviewed": { "en": false, "uk": false },
+  "reviewed": { "en": true, "uk": true },
   "nodes": [
     { "id": "opening", "kind": "line", "goodExit": false, "flags": ["fear"],
       "text": { "en": "Hello, I'm calling about someone in your family. They're safe, but they're in serious trouble. Can you talk right now?", "uk": "Добрий день, я телефоную щодо вашого родича. З ним усе гаразд, але він має серйозні неприємності. Можете говорити?" },
