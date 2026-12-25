@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "e2e": "playwright test",
-    "dialogue": "tsx scripts/dialogue.ts"
+    "dialogue": "tsx scripts/dialogue.ts",
+    "audio": "tsx scripts/audio.ts"
   },
   "dependencies": {
     "next": "16.5.3",

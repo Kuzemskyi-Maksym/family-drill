@@ -36,8 +36,30 @@ npm run -s dialogue > dialogue.md
 
 After reading every line, set `reviewed.en` and `reviewed.uk` to `true` in the scenario file. A Vercel production build fails until then. Preview builds only show a warning.
 
+## Record the caller audio
+
+The recordings are in git, so you only need this after changing a caller line, a stress mark or a voice setting. Tests fail until the changed lines are recorded again.
+
+It needs `ffmpeg` on the path, and Piper in `~/piper-tts` (or the folder named in `PIPER_HOME`):
+
+```bash
+python -m venv ~/piper-tts/venv
+~/piper-tts/venv/bin/python -m pip install piper-tts==1.9.2   # Windows: venv/Scripts/python.exe
+mkdir ~/piper-tts/voices
+```
+
+Download the `.onnx` and `.onnx.json` files of both voices listed in [CREDITS.md](CREDITS.md) into `~/piper-tts/voices`, then run:
+
+```bash
+npm run audio
+```
+
+- `content/pronunciation.json` holds the Ukrainian lines with stress marks. Captions never use it.
+- `lib/speech.ts` holds the voice and pace settings.
+- `content/audio-manifest.json` is written by the script. Don't edit it.
+
 ## Status
 
-Working: two scenarios in English and Ukrainian, button replies, captions, replay and card.
+Working: two scenarios in English and Ukrainian, caller audio with a sound switch, button replies, captions, replay and card. The dialogue and the audio still need owner approval.
 
-Not built yet: caller audio, voice replies, invitation links and result sharing. See [SPEC.md](SPEC.md).
+Not built yet: voice replies, invitation links and result sharing. See [SPEC.md](SPEC.md).
