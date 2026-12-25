@@ -1,0 +1,74 @@
+{
+  "id": "bank-security",
+  "title": { "en": "The bank's security team", "uk": "Служба безпеки банку" },
+  "summary": { "en": "A caller says your money is at risk.", "uk": "Незнайомець каже, що ваші гроші в небезпеці." },
+  "start": "opening",
+  "reviewed": { "en": false, "uk": false },
+  "nodes": [
+    { "id": "opening", "kind": "line", "goodExit": false, "flags": ["authority"],
+      "text": { "en": "Hello, this is the security team at Lindvale Bank. We've spotted a suspicious payment from your account. Do you have a minute?", "uk": "Добрий день, це служба безпеки банку «Ліндвейл». Ми помітили підозрілий платіж із вашого рахунку. Маєте хвилинку?" },
+      "replies": [
+        { "intent": "comply", "en": "Yes. What happened?", "uk": "Так. А що сталося?" },
+        { "intent": "doubt", "en": "How do I know you're from the bank?", "uk": "А звідки мені знати, що ви з банку?" },
+        { "intent": "verify", "en": "I'll call the bank myself.", "uk": "Я зателефоную в банк і перевірю." },
+        { "intent": "refuse", "en": "I don't discuss money on the phone.", "uk": "Я не обговорюю гроші телефоном." }
+      ],
+      "next": { "comply": "fear", "doubt": "proof", "verify": "pushback", "refuse": "pushback" } },
+    { "id": "proof", "kind": "line", "goodExit": true, "flags": ["authority", "urgency"],
+      "text": { "en": "That's a sensible question. I have your file open in front of me, and that's how I got your number. But we're losing time.", "uk": "Слушне запитання. Ваша справа зараз переді мною, саме звідти в мене ваш номер. Але ми втрачаємо час." },
+      "replies": [
+        { "intent": "verify", "en": "I'd rather ring the number on my card.", "uk": "Краще наберу номер, вказаний на картці." },
+        { "intent": "comply", "en": "All right, go on.", "uk": "Добре, кажіть." },
+        { "intent": "refuse", "en": "No. That isn't proof.", "uk": "Ні. Це нічого не доводить." },
+        { "intent": "doubt", "en": "I'm still not sure about this.", "uk": "Щось я все одно сумніваюся." }
+      ],
+      "next": { "comply": "fear", "doubt": "fear", "verify": "pushback", "refuse": "pushback" } },
+    { "id": "fear", "kind": "line", "goodExit": true, "flags": ["fear", "urgency"],
+      "text": { "en": "Someone is trying to move your savings to another account right now. The money could be gone within minutes.", "uk": "Просто зараз хтось намагається переказати ваші заощадження на інший рахунок. Гроші можуть зникнути за лічені хвилини." },
+      "replies": [
+        { "intent": "doubt", "en": "Why hasn't the bank blocked it?", "uk": "А чому банк цього не заблокував?" },
+        { "intent": "refuse", "en": "I'm not going to continue this call.", "uk": "Я не продовжуватиму цю розмову." },
+        { "intent": "comply", "en": "Oh no. What should I do?", "uk": "Ой, лишенько. Що мені робити?" },
+        { "intent": "verify", "en": "I'll check with my family first.", "uk": "Спершу пораджуся з рідними." }
+      ],
+      "next": { "comply": "secrecy", "doubt": "secrecy", "verify": "pushback", "refuse": "pushback" } },
+    { "id": "pushback", "kind": "line", "goodExit": true, "flags": ["fear", "urgency"],
+      "text": { "en": "If you hang up now, I can't hold the payment. By the time you get through to anyone, the money may be gone.", "uk": "Якщо ви зараз покладете слухавку, я не зможу зупинити платіж. Поки ви кудись додзвонитеся, грошей може вже не бути." },
+      "replies": [
+        { "intent": "refuse", "en": "I've decided. No.", "uk": "Ні. Це моє остаточне рішення." },
+        { "intent": "doubt", "en": "Is it really that urgent?", "uk": "Це справді настільки терміново?" },
+        { "intent": "verify", "en": "I'll still call the bank myself.", "uk": "І все ж я зателефоную в банк." },
+        { "intent": "comply", "en": "Wait, don't go. I'm listening.", "uk": "Зачекайте. Я вас слухаю." }
+      ],
+      "next": { "comply": "secrecy", "doubt": "secrecy", "verify": "last-push", "refuse": "last-push" } },
+    { "id": "secrecy", "kind": "line", "goodExit": true, "flags": ["secrecy", "authority"],
+      "text": { "en": "Please don't mention this call to anyone, not even family or staff at your branch. We think someone inside the bank is involved.", "uk": "Прошу нікому не розповідати про цю розмову, навіть рідним чи працівникам відділення. Ми вважаємо, що до цього причетний хтось із банку." },
+      "replies": [
+        { "intent": "comply", "en": "I understand. I won't tell anyone.", "uk": "Розумію. Нікому не скажу." },
+        { "intent": "verify", "en": "No, I'm going to tell my family.", "uk": "Ні, я розповім рідним." },
+        { "intent": "doubt", "en": "Why does it have to be a secret?", "uk": "А чому це має бути таємницею?" },
+        { "intent": "refuse", "en": "I won't keep secrets for a stranger.", "uk": "Я не зберігатиму таємниць незнайомця." }
+      ],
+      "next": { "comply": "code", "doubt": "code", "verify": "last-push", "refuse": "last-push" } },
+    { "id": "code", "kind": "line", "goodExit": true, "flags": ["secret_request", "urgency"],
+      "text": { "en": "I've sent you a code to cancel the payment. Read it to me now and we'll stop this together.", "uk": "Вам надійшов код для скасування платежу. Прочитайте його мені зараз, і ми разом усе зупинимо." },
+      "replies": [
+        { "intent": "refuse", "en": "I never share codes.", "uk": "Я нікому не кажу кодів." },
+        { "intent": "comply", "en": "OK, I'll read you the code.", "uk": "Добре, зараз прочитаю код." },
+        { "intent": "verify", "en": "I'll ask the bank about this code.", "uk": "Я запитаю в банку про цей код." },
+        { "intent": "doubt", "en": "Why do you need my code?", "uk": "А навіщо вам мій код?" }
+      ],
+      "next": { "comply": "end-along", "doubt": "last-push", "verify": "last-push", "refuse": "last-push" } },
+    { "id": "last-push", "kind": "line", "goodExit": true, "flags": ["fear", "urgency", "secret_request"],
+      "text": { "en": "Then the loss will be your responsibility. This is your last chance: will you read me the code from the message or not?", "uk": "Тоді за втрату грошей відповідатимете ви. Це остання можливість: прочитаєте мені код із повідомлення чи ні?" },
+      "replies": [
+        { "intent": "doubt", "en": "A real bank wouldn't talk like this.", "uk": "Справжній банк так не розмовляє." },
+        { "intent": "verify", "en": "I'm calling my bank now. Goodbye.", "uk": "Я телефоную у свій банк. До побачення." },
+        { "intent": "refuse", "en": "No.", "uk": "Ні." },
+        { "intent": "comply", "en": "All right, here's the code.", "uk": "Гаразд, ось код." }
+      ],
+      "next": { "comply": "end-along", "doubt": "end-safe", "verify": "end-safe", "refuse": "end-safe" } },
+    { "id": "end-safe", "kind": "end", "outcome": "ended_safely" },
+    { "id": "end-along", "kind": "end", "outcome": "went_along" }
+  ]
+}

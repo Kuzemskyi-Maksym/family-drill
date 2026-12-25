@@ -1,0 +1,9 @@
+# How AI was used
+
+| Date | Work | Done by | Reviewed by the owner |
+|---|---|---|---|
+| 2026-12-25 | Specification | Claude | Not yet |
+| 2026-12-25 | Scaffold, scenario engine, tests, call screen, replay, card | Claude | Not yet |
+| 2026-12-25 | First draft of both scenarios in English and Ukrainian | Claude | Not yet |
+
+Update this table with every merged change. The Devpost description must match it.

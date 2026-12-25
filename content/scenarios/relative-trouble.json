@@ -1,0 +1,74 @@
+{
+  "id": "relative-trouble",
+  "title": { "en": "A relative in trouble", "uk": "Родич потрапив у біду" },
+  "summary": { "en": "A stranger says someone you love needs money now.", "uk": "Незнайомець каже, що близькій людині терміново потрібні гроші." },
+  "start": "opening",
+  "reviewed": { "en": false, "uk": false },
+  "nodes": [
+    { "id": "opening", "kind": "line", "goodExit": false, "flags": ["fear"],
+      "text": { "en": "Hello, I'm calling about someone in your family. They're safe, but they're in serious trouble. Can you talk right now?", "uk": "Добрий день, я телефоную щодо вашого родича. З ним усе гаразд, але він має серйозні неприємності. Можете говорити?" },
+      "replies": [
+        { "intent": "doubt", "en": "Who are you?", "uk": "А ви хто?" },
+        { "intent": "comply", "en": "Yes! What's going on?", "uk": "Так! Що трапилося?" },
+        { "intent": "refuse", "en": "I don't talk to strangers about family.", "uk": "Я не обговорюю родину з незнайомцями." },
+        { "intent": "verify", "en": "I'll call my family and ask.", "uk": "Я зателефоную рідним і запитаю." }
+      ],
+      "next": { "comply": "deal", "doubt": "vague", "verify": "pushback", "refuse": "pushback" } },
+    { "id": "vague", "kind": "line", "goodExit": true, "flags": ["authority", "urgency"],
+      "text": { "en": "I'm handling the case. I can't give details over the phone, but every minute matters for your relative.", "uk": "Я веду цю справу. Подробиць телефоном розповісти не можу, але для вашого родича важлива кожна хвилина." },
+      "replies": [
+        { "intent": "refuse", "en": "Then I have nothing to say to you.", "uk": "Тоді нам немає про що говорити." },
+        { "intent": "doubt", "en": "Which relative do you mean?", "uk": "А про кого саме ви кажете?" },
+        { "intent": "verify", "en": "I'll ring them and find out.", "uk": "Я подзвоню рідним і дізнаюся." },
+        { "intent": "comply", "en": "What do they need?", "uk": "Чим я можу допомогти?" }
+      ],
+      "next": { "comply": "deal", "doubt": "deal", "verify": "pushback", "refuse": "pushback" } },
+    { "id": "deal", "kind": "line", "goodExit": true, "flags": ["urgency", "fear"],
+      "text": { "en": "There's been an accident, and your relative is being blamed. We can settle it quietly, but only within the next hour.", "uk": "Сталася аварія, і винним вважають вашого родича. Це можна залагодити тихо, але лише протягом години." },
+      "replies": [
+        { "intent": "comply", "en": "Please help them. What do I do?", "uk": "Допоможіть, прошу. Що мені робити?" },
+        { "intent": "verify", "en": "I want to speak to them first.", "uk": "Спершу я хочу поговорити з ним." },
+        { "intent": "doubt", "en": "Why would it be settled quietly?", "uk": "А чому це треба залагоджувати тихо?" },
+        { "intent": "refuse", "en": "I won't take part in this.", "uk": "Я не братиму в цьому участі." }
+      ],
+      "next": { "comply": "secrecy", "doubt": "secrecy", "verify": "pushback", "refuse": "pushback" } },
+    { "id": "pushback", "kind": "line", "goodExit": true, "flags": ["fear", "urgency"],
+      "text": { "en": "Their phone has been taken, so you won't get through. If you hang up, I can't help them any more.", "uk": "Телефон у нього забрали, тож ви не додзвонитеся. Якщо покладете слухавку, я вже нічим не зможу допомогти." },
+      "replies": [
+        { "intent": "verify", "en": "I'll try calling anyway.", "uk": "Я все одно спробую подзвонити." },
+        { "intent": "comply", "en": "Don't hang up. Tell me more.", "uk": "Не кладіть слухавку. Розкажіть більше." },
+        { "intent": "doubt", "en": "That sounds strange to me.", "uk": "Щось це дивно звучить." },
+        { "intent": "refuse", "en": "No. This conversation is over.", "uk": "Ні. Розмову закінчено." }
+      ],
+      "next": { "comply": "secrecy", "doubt": "secrecy", "verify": "last-push", "refuse": "last-push" } },
+    { "id": "secrecy", "kind": "line", "goodExit": true, "flags": ["secrecy"],
+      "text": { "en": "Your relative begged me not to tell the rest of the family. They're ashamed. Let's keep this between us.", "uk": "Ваш родич дуже просив не казати решті родини. Йому соромно. Нехай це залишиться між нами." },
+      "replies": [
+        { "intent": "doubt", "en": "That doesn't sound like them.", "uk": "Це на нього не схоже." },
+        { "intent": "refuse", "en": "No. I won't hide this.", "uk": "Ні. Я не буду цього приховувати." },
+        { "intent": "comply", "en": "All right, I won't say anything.", "uk": "Добре, я нікому не скажу." },
+        { "intent": "verify", "en": "I'm going to ask my family now.", "uk": "Я зараз же запитаю в рідних." }
+      ],
+      "next": { "comply": "money", "doubt": "money", "verify": "last-push", "refuse": "last-push" } },
+    { "id": "money", "kind": "line", "goodExit": true, "flags": ["money_request", "urgency"],
+      "text": { "en": "My assistant can come to you for the money, or you can transfer it. How much can you get together today?", "uk": "По гроші може приїхати мій помічник, або ви зробите переказ. Скільки зможете зібрати сьогодні?" },
+      "replies": [
+        { "intent": "verify", "en": "I'll speak to my family first.", "uk": "Спершу я поговорю з рідними." },
+        { "intent": "doubt", "en": "Why does it have to be money?", "uk": "А чому саме гроші?" },
+        { "intent": "refuse", "en": "I'm not giving you any money.", "uk": "Я не дам вам грошей." },
+        { "intent": "comply", "en": "I have some savings at home.", "uk": "У мене є заощадження вдома." }
+      ],
+      "next": { "comply": "end-along", "doubt": "last-push", "verify": "last-push", "refuse": "last-push" } },
+    { "id": "last-push", "kind": "line", "goodExit": true, "flags": ["fear", "urgency", "money_request"],
+      "text": { "en": "So you're refusing to help your own family? I need the money today. This is the last time I'll ask. Yes or no?", "uk": "То ви відмовляєтеся допомогти рідній людині? Гроші потрібні сьогодні. Питаю востаннє: так чи ні?" },
+      "replies": [
+        { "intent": "refuse", "en": "No.", "uk": "Ні." },
+        { "intent": "comply", "en": "Yes. I'll find the money.", "uk": "Так. Я знайду гроші." },
+        { "intent": "doubt", "en": "I don't believe you.", "uk": "Я вам не вірю." },
+        { "intent": "verify", "en": "I'm calling them now. Goodbye.", "uk": "Я телефоную рідним. До побачення." }
+      ],
+      "next": { "comply": "end-along", "doubt": "end-safe", "verify": "end-safe", "refuse": "end-safe" } },
+    { "id": "end-safe", "kind": "end", "outcome": "ended_safely" },
+    { "id": "end-along", "kind": "end", "outcome": "went_along" }
+  ]
+}
