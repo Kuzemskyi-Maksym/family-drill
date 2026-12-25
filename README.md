@@ -60,8 +60,28 @@ npm run audio
 - `lib/speech.ts` holds the voice and pace settings.
 - `content/audio-manifest.json` is written by the script. Don't edit it.
 
+## Before you publish
+
+**Required: limit new links per IP address.** The app has no limit of its own, so without this rule anyone can fill the database. Do this before you share the site's address.
+
+1. In the Vercel project, open **Firewall → Configure → New Rule**.
+2. If: **Request Path** equals `/api/drills`.
+3. Then: **Rate Limit**, fixed window, 600 seconds, 20 requests, key **IP Address**. When exceeded: respond with 429.
+4. Save the rule and **publish** the changes.
+5. Check it from a terminal. An empty request is counted but creates no link, so you should see `400` twenty times, then `429`:
+
+```bash
+for i in $(seq 21); do curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Content-Type: application/json" -d "{}" https://YOUR-SITE/api/drills; done
+```
+
+**If you never see `429`, don't publish the address:** the limit is not working.
+
+The Hobby plan allows [one rate limit rule](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting). Voice replies will need a limit too, so this rule must be revised when they are added.
+
+Also set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in the Vercel project settings.
+
 ## Status
 
-Working: two scenarios in English and Ukrainian, practice links with optional result sharing (local database only so far), caller audio with a sound switch, button replies, captions, replay and card. The dialogue and the audio still need owner approval.
+Working: two scenarios in English and Ukrainian, practice links with optional result sharing, caller audio with a sound switch, button replies, captions, replay and card. The dialogue and the audio still need owner approval.
 
-Not built yet: voice replies. The real database is not connected yet. See [SPEC.md](SPEC.md).
+Not built yet: voice replies. Not deployed yet. See [SPEC.md](SPEC.md).

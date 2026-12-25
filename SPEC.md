@@ -152,7 +152,7 @@ Card rules, in both languages:
 
 ## 9. Tasks
 
-Status on 25 December 2026: T1 is done except for deployment. T2 is done. T3 is drafted and waits for owner review. T4 is built with buttons, captions and audio, and waits for the owner to approve every audio file. The replay and card from T7 have a first version. T6 is built and tested on a local database; the real database is not connected yet. `/demo` exists.
+Status on 25 December 2026: T1 is done except for deployment. T2 is done. T3 is drafted and waits for owner review. T4 is built with buttons, captions and audio, and waits for the owner to approve every audio file. The replay and card from T7 have a first version. T6 is built and checked against the real database; the firewall limit for new links must be set before publishing (see README). `/demo` exists.
 
 | ID | Task | Depends on | Accepted when |
 |---|---|---|---|
