@@ -45,7 +45,7 @@ export function Home() {
   const [locale, setLocale] = useState<Locale>("en");
   const [scenarioId, setScenarioId] = useState(scenarios[0].id);
   const [links, setLinks] = useState<Links | null>(null);
-  const [status, setStatus] = useState<"idle" | "sending" | "unavailable">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "unavailable" | "limited">("idle");
   const linksHeading = useRef<HTMLHeadingElement>(null);
   const t = copy[locale];
 
@@ -61,6 +61,8 @@ export function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scenarioId, locale }),
       });
+      // Sent by the app's own limit or by the host's firewall.
+      if (response.status === 429) return setStatus("limited");
       if (!response.ok) throw new Error("unavailable");
       const { participantPath, resultsPath } = await response.json();
       setLinks({ participant: location.origin + participantPath, results: location.origin + resultsPath });
@@ -99,9 +101,10 @@ export function Home() {
             <p>{t.createBody}</p>
             <ScenarioPicker locale={locale} value={scenarioId} onChange={setScenarioId} />
             <button className="btn btn-main" disabled={status === "sending"} onClick={create}>{t.create}</button>
-            <p role="status" className={status === "unavailable" ? undefined : "sr-only"}>
-              {status === "unavailable" ? t.createUnavailable : ""}
+            <p role="status" className={status === "unavailable" || status === "limited" ? undefined : "sr-only"}>
+              {status === "unavailable" ? t.createUnavailable : status === "limited" ? t.createLimited : ""}
             </p>
+            {status === "limited" && <Link className="btn btn-quiet" href="/demo">{t.openDemo}</Link>}
           </>
         )}
       </main>

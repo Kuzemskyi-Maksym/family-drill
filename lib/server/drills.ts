@@ -36,7 +36,33 @@ async function findRow(column: "token_hash" | "results_token_hash", token: strin
   return data ? drillRow.parse(data) : null;
 }
 
-export async function createDrill({ scenarioId, locale }: DrillLink): Promise<{ token: string; resultsToken: string }> {
+const HOUR_MS = 3_600_000;
+
+/** A backup for the host's per-IP limit. 0 turns new links off. */
+function maxLinksPerHour(): number {
+  const value = process.env.MAX_NEW_LINKS_PER_HOUR?.trim() || "200";
+  if (!/^\d{1,6}$/.test(value)) throw new Error("MAX_NEW_LINKS_PER_HOUR must be a whole number");
+  return Number(value);
+}
+
+/**
+ * Counts every link made in the last hour, whoever made it, so no address is stored.
+ * Requests that arrive at the same instant are counted before each other's rows exist, so a burst can pass the limit slightly.
+ */
+async function limitReached(): Promise<boolean> {
+  const max = maxLinksPerHour();
+  const { count, error } = await connect()
+    .from("drills")
+    .select("id", { count: "exact", head: true })
+    .gt("created_at", new Date(Date.now() - HOUR_MS).toISOString());
+  if (error) fail(error);
+  if (count === null) throw new Error("Database request failed (no count)");
+  return count >= max;
+}
+
+/** Returns null when the whole site has made too many links in the last hour. */
+export async function createDrill({ scenarioId, locale }: DrillLink): Promise<{ token: string; resultsToken: string } | null> {
+  if (await limitReached()) return null;
   const token = createToken();
   const resultsToken = createToken();
   const { error } = await connect().from("drills").insert({

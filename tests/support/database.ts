@@ -68,8 +68,8 @@ async function answer(db: PGlite, request: IncomingMessage): Promise<unknown[]> 
 
 export async function startApi(db: PGlite, port = 0): Promise<{ url: string; close: () => Promise<void> }> {
   const server = createServer(async (request, response: ServerResponse) => {
-    const send = (status: number, body?: unknown) => {
-      response.writeHead(status, { "Content-Type": "application/json" });
+    const send = (status: number, body?: unknown, headers = {}) => {
+      response.writeHead(status, { "Content-Type": "application/json", ...headers });
       response.end(body === undefined ? undefined : JSON.stringify(body));
     };
     if (request.url === "/") return send(200, {});
@@ -77,6 +77,7 @@ export async function startApi(db: PGlite, port = 0): Promise<{ url: string; clo
     try {
       const rows = await answer(db, request);
       if (request.method === "POST") send(201);
+      else if (request.method === "HEAD") send(200, undefined, { "Content-Range": `*/${rows.length}` });
       else send(200, rows);
     } catch (error) {
       const { code = "XX000", message, detail } = error as { code?: string; message: string; detail?: string };

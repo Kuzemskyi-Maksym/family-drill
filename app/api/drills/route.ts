@@ -13,8 +13,9 @@ export async function POST(request: Request) {
   const input = await readJson(request, body);
   if (!input) return reply(400, { error: "invalid" });
   try {
-    const { token, resultsToken } = await createDrill(input);
-    return reply(201, { participantPath: `/d/${token}`, resultsPath: `/r/${resultsToken}` });
+    const drill = await createDrill(input);
+    if (!drill) return reply(429, { error: "too_many" });
+    return reply(201, { participantPath: `/d/${drill.token}`, resultsPath: `/r/${drill.resultsToken}` });
   } catch (error) {
     return unavailable(error);
   }

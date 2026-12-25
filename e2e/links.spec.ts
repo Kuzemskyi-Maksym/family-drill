@@ -97,3 +97,18 @@ test("each link opens only its own page, and dead links are a real 404", async (
   await page.goto(swapped[0]);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.en.notFoundTitle);
 });
+
+for (const locale of ["en", "uk"] as const) {
+  test(`too many new links: a clear message and a way to practise (${locale})`, async ({ page }) => {
+    const t = copy[locale];
+    await page.route("**/api/drills", (route) => route.fulfill({ status: 429, json: { error: "too_many" } }));
+    await page.goto("/");
+    if (locale === "uk") await button(page, "Українська").click();
+    await button(page, t.create).click();
+    await expect(page.getByText(t.createLimited)).toBeVisible();
+    await noSidewaysScroll(page);
+    await page.getByRole("link", { name: t.openDemo }).click();
+    await expect(page).toHaveURL(/\/demo$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(copy.en.consentTitle);
+  });
+}

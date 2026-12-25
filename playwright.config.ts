@@ -17,7 +17,7 @@ export default defineConfig({
       url: "http://localhost:3000",
       reuseExistingServer: false,
       // Always the local test database, even when .env.local names a real one. For the same reason, never reuse a running server.
-      env: { SUPABASE_URL: DATABASE, SUPABASE_SECRET_KEY: TEST_KEY },
+      env: { SUPABASE_URL: DATABASE, SUPABASE_SECRET_KEY: TEST_KEY, MAX_NEW_LINKS_PER_HOUR: "200" },
     },
   ],
 });

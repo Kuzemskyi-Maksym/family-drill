@@ -62,7 +62,7 @@ npm run audio
 
 ## Before you publish
 
-**Required: limit new links per IP address.** The app has no limit of its own, so without this rule anyone can fill the database. Do this before you share the site's address.
+**Required: limit new links per IP address.** The app only has a backup limit for the whole site (`MAX_NEW_LINKS_PER_HOUR`, 200 by default). Without this rule, one person can use it up and block new links for everyone. Do this before you share the site's address.
 
 1. In the Vercel project, open **Firewall → Configure → New Rule**.
 2. If: **Request Path** equals `/api/drills`.
@@ -78,10 +78,10 @@ for i in $(seq 21); do curl -s -o /dev/null -w "%{http_code}\n" -X POST -H "Cont
 
 The Hobby plan allows [one rate limit rule](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting). Voice replies will need a limit too, so this rule must be revised when they are added.
 
-Also set `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in the Vercel project settings.
+Also set the variables from `.env.example` in the Vercel project settings. Changing one takes effect after a new deployment.
 
 ## Status
 
-Working: two scenarios in English and Ukrainian, practice links with optional result sharing, caller audio with a sound switch, button replies, captions, replay and card. The dialogue and the audio still need owner approval.
+Working: two scenarios in English and Ukrainian, practice links with optional result sharing, caller audio with a sound switch, button replies, captions, replay and card. The owner approved the dialogue and the audio.
 
 Not built yet: voice replies. Not deployed yet. See [SPEC.md](SPEC.md).

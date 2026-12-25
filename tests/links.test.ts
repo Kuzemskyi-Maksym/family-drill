@@ -72,6 +72,60 @@ describe("creating a link", () => {
   });
 });
 
+describe("the limit on new links", () => {
+  const create = async () => (await createLink(post({ scenarioId: "bank-security", locale: "en" }))).status;
+  const stored = async () => (await db.query<{ n: number }>("select count(*)::int as n from drills")).rows[0].n;
+  /** Links with made-up hashes, all created at the given moment. */
+  const addLinks = (amount: number, age: string) =>
+    db.query(
+      `insert into drills (token_hash, results_token_hash, scenario_id, locale, created_at, expires_at)
+       select encode(sha256(('a' || $2 || n)::bytea), 'hex'), encode(sha256(('b' || $2 || n)::bytea), 'hex'), 'bank-security', 'en',
+              now() - $2::interval, now() - $2::interval + interval '7 days'
+       from generate_series(1, $1::int) n`,
+      [amount, age],
+    );
+
+  it.each([["not set", undefined], ["empty", ""]])("is 200 an hour when the variable is %s", async (_, value) => {
+    vi.stubEnv("MAX_NEW_LINKS_PER_HOUR", value);
+    await addLinks(199, "5 minutes");
+    expect(await create()).toBe(201);
+    expect(await create()).toBe(429);
+    expect(await stored()).toBe(200);
+  });
+
+  it("comes from the variable, covers the whole site and says why", async () => {
+    vi.stubEnv("MAX_NEW_LINKS_PER_HOUR", "2");
+    const { token } = await newDrill();
+    await newDrill("relative-trouble", "uk");
+    const refused = await createLink(post({ scenarioId: "bank-security", locale: "uk" }));
+    expect([refused.status, await refused.json()]).toEqual([429, { error: "too_many" }]);
+    expect(await stored()).toBe(2);
+    // Links that already exist keep working.
+    expect(await visit(`/d/${token}`)).toBe("page");
+    expect((await share(post({ token, outcome: "ended_safely", flags: ["fear"] }))).status).toBe(201);
+  });
+
+  it("counts only the last hour", async () => {
+    vi.stubEnv("MAX_NEW_LINKS_PER_HOUR", "1");
+    await addLinks(5, "61 minutes");
+    expect(await create()).toBe(201);
+    await db.exec("truncate drills cascade");
+    await addLinks(1, "59 minutes");
+    expect(await create()).toBe(429);
+  });
+
+  it("can turn new links off", async () => {
+    vi.stubEnv("MAX_NEW_LINKS_PER_HOUR", "0");
+    expect(await create()).toBe(429);
+  });
+
+  it.each(["many", "-1", "1.5"])("makes no links when the variable is '%s'", async (value) => {
+    vi.stubEnv("MAX_NEW_LINKS_PER_HOUR", value);
+    expect(await create()).toBe(503);
+    expect(await stored()).toBe(0);
+  });
+});
+
 describe("access with a token", () => {
   it("opens the matching page only", async () => {
     const a = await newDrill("relative-trouble", "uk");
