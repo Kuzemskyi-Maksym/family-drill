@@ -15,7 +15,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000/demo.
+Open http://localhost:3000/demo. It needs no database. Links need the variables in `.env.example`.
 
 ## Checks
 
@@ -27,6 +27,8 @@ npm run build
 npx playwright install chromium   # first time only
 npm run e2e
 ```
+
+Tests run the real migrations in PGlite, a Postgres that lives in memory. They never use `.env.local`. Stop any server on port 3000 before `npm run e2e`.
 
 ## Review the dialogue
 
@@ -60,6 +62,6 @@ npm run audio
 
 ## Status
 
-Working: two scenarios in English and Ukrainian, caller audio with a sound switch, button replies, captions, replay and card. The dialogue and the audio still need owner approval.
+Working: two scenarios in English and Ukrainian, practice links with optional result sharing (local database only so far), caller audio with a sound switch, button replies, captions, replay and card. The dialogue and the audio still need owner approval.
 
-Not built yet: voice replies, invitation links and result sharing. See [SPEC.md](SPEC.md).
+Not built yet: voice replies. The real database is not connected yet. See [SPEC.md](SPEC.md).
